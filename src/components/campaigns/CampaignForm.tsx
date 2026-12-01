@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Sheet, Field, INPUT, ImagePicker } from "./Sheet";
+import { Sheet, Field, INPUT } from "./Sheet";
+import CampaignImagesField from "./CampaignImagesField";
 import {
   api,
   BTN,
@@ -26,6 +27,7 @@ export interface CampaignFull {
   summary: string | null;
   description: string | null;
   imageUrl: string | null;
+  galleryImages?: string[];
   category: string | null;
   type: string;
   status: string;
@@ -47,7 +49,7 @@ const blank = (type = "PUBLIC_GIVEAWAY") => ({
   slug: "",
   summary: "",
   description: "",
-  imageUrl: "",
+  images: [] as string[],
   category: "",
   type,
   startAt: "",
@@ -92,7 +94,7 @@ export default function CampaignForm({
         slug: campaign.slug,
         summary: campaign.summary || "",
         description: campaign.description || "",
-        imageUrl: campaign.imageUrl || "",
+        images: [campaign.imageUrl, ...(campaign.galleryImages || [])].filter((u): u is string => !!u),
         category: campaign.category || "",
         type: campaign.type,
         startAt: toDateInput(campaign.startAt),
@@ -134,7 +136,8 @@ export default function CampaignForm({
         name: f.name,
         summary: f.summary,
         description: f.description,
-        imageUrl: f.imageUrl,
+        imageUrl: f.images[0] || null,
+        galleryImages: f.images.slice(1),
         category: f.category,
         type: f.type,
         // Dates are whole days: start at the start of the day, end at its close (WAT).
@@ -225,8 +228,17 @@ export default function CampaignForm({
       <Field label="Description">
         <textarea className={`${INPUT} resize-y`} rows={4} value={f.description} onChange={(e) => set("description", e.target.value)} />
       </Field>
+      <CampaignImagesField
+        images={f.images}
+        onChange={(next) => set("images", next)}
+        uploadFile={async (file) => {
+          const fd = new FormData();
+          fd.append("file", file);
+          const out = await api<{ url: string }>(token, "/uploads", { method: "POST", body: fd });
+          return out.url;
+        }}
+      />
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
-        <ImagePicker token={token} label="Campaign image" value={f.imageUrl} onChange={(u) => set("imageUrl", u)} />
         <Field label="Category">
           <input className={INPUT} value={f.category} onChange={(e) => set("category", e.target.value)} placeholder="Electronics" />
         </Field>

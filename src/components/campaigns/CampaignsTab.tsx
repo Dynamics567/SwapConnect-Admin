@@ -36,6 +36,7 @@ interface CampaignRow {
   name: string;
   summary: string | null;
   imageUrl: string | null;
+  galleryImages?: string[];
   ownerType: "SWAPCONNECT" | "PARTNER";
   type: string;
   status: CampaignStatus;
@@ -294,6 +295,16 @@ export default function CampaignsTab({ meta }: { meta: Meta | null }) {
               {detail.imageUrl && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={detail.imageUrl} alt="" className="w-full aspect-[16/7] object-cover rounded-lg border border-gray-100" />
+              )}
+              {!!detail.galleryImages?.length && (
+                <div className="flex gap-2 overflow-x-auto -mt-1">
+                  {detail.galleryImages.map((src) => (
+                    <a key={src} href={src} target="_blank" rel="noopener noreferrer" className="shrink-0">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={src} alt="" className="h-12 w-16 rounded-md object-cover border border-gray-100" />
+                    </a>
+                  ))}
+                </div>
               )}
 
               <div className="flex items-start gap-2">
