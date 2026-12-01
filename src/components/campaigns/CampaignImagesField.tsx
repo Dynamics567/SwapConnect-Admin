@@ -63,7 +63,7 @@ export default function CampaignImagesField({
           {images.length} / {MAX_CAMPAIGN_IMAGES}
         </span>
       </div>
-      <div className="grid grid-cols-3 sm:grid-cols-5 gap-2.5">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
         {images.map((src, i) => (
           <div key={src} className={`group relative aspect-[4/3] rounded-xl overflow-hidden border bg-[#f6f7f9] ${i === 0 ? "border-[#037f44] ring-2 ring-[#037f44]/20" : "border-[#e5e7eb]"}`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
